@@ -1,15 +1,15 @@
 # Desain Database — E-Absensi
 
-**Scope dokumen ini:** Epic 1 — *Authentication & Account Management* + Epic 2 — *User & Role Management* + Epic 3 — *Master Data* + Epic 4 — *Jadwal* + Epic 5 — *Absensi Siswa* + Epic 6 — *Kehadiran Guru & QR* (detail, siap implementasi) + peta arsitektural seluruh sistem.
+**Scope dokumen ini:** Epic 1 — *Authentication & Account Management* + Epic 2 — *User & Role Management* + Epic 3 — *Master Data* + Epic 4 — *Jadwal* + Epic 5 — *Absensi Siswa* + Epic 6 — *Kehadiran Guru & QR* + Epic 7 — *Jurnal Mengajar* + Epic 8 — *Absensi Kegiatan* (detail, siap implementasi) + peta arsitektural seluruh sistem.
 
 Cara menjalankan skema, konvensi migrasi, dan backup/restore ada di [README.md](./README.md).
 
 | Item | Nilai |
 |---|---|
 | DBMS | PostgreSQL (diuji pada PostgreSQL 18.6 / Windows) |
-| File DDL | [`001_epic1_auth.sql`](./sql/001_epic1_auth.sql) (skema Epic 1) · [`002_access_and_encoding.sql`](./sql/002_access_and_encoding.sql) (akses team + encoding) · [`003_add_failed_login_at.sql`](./sql/003_add_failed_login_at.sql) (jendela lockout 15 menit) · [`004_epic2_user_role_management.sql`](./sql/004_epic2_user_role_management.sql) (Epic 2: status nonaktif, metadata role, RBAC) · [`005_otp_length_comment.sql`](./sql/005_otp_length_comment.sql) (komentar OTP 6 karakter) · [`006_drop_username_format_check.sql`](./sql/006_drop_username_format_check.sql) (cabut CHECK format username Epic 2) · [`007_activity_logs.sql`](./sql/007_activity_logs.sql) (fondasi log aktivitas Epic 13) · [`008_add_archived_at.sql`](./sql/008_add_archived_at.sql) (`users.archived_at`) · [`009_activity_logs_target.sql`](./sql/009_activity_logs_target.sql) (target generik log) · [`010_academic_years.sql`](./sql/010_academic_years.sql) (tahun ajaran) · [`011_subjects.sql`](./sql/011_subjects.sql) (mata pelajaran) · [`012_teachers.sql`](./sql/012_teachers.sql) (profil guru) · [`013_classes.sql`](./sql/013_classes.sql) (kelas) · [`014_students.sql`](./sql/014_students.sql) (profil siswa + sinkron NISN) · [`015_teacher_subjects.sql`](./sql/015_teacher_subjects.sql) (mapel guru) · [`016_schedules.sql`](./sql/016_schedules.sql) (jadwal) · [`017_permissions_epic3_epic4.sql`](./sql/017_permissions_epic3_epic4.sql) (permission Epic 3/4) · [`018_backfill_students.sql`](./sql/018_backfill_students.sql) (backfill profil siswa) · [`019_teacher_attendances.sql`](./sql/019_teacher_attendances.sql) (kehadiran guru) · [`020_student_attendances.sql`](./sql/020_student_attendances.sql) (absensi siswa) · [`021_leave_requests.sql`](./sql/021_leave_requests.sql) (izin/sakit) · [`022_permission_letters.sql`](./sql/022_permission_letters.sql) (surat tatib/dispensasi) · [`023_alpha_tracking.sql`](./sql/023_alpha_tracking.sql) (Alpha harian + peringatan) · [`024_permissions_epic5_epic6.sql`](./sql/024_permissions_epic5_epic6.sql) (permission Epic 5/6) · [`025_teacher_attendance_correction.sql`](./sql/025_teacher_attendance_correction.sql) (koreksi status kehadiran guru) |
-| Sumber requirement | `PRD Utama.docx` (revisi 3) + `PRD EPIC 1.docx` (v2.1) + `PRD EPIC 2.docx` (v1.0) + `PRD EPIC 3.docx` (v1.1) + `PRD EPIC 4.docx` (v1.0) + `PRD EPIC 5.docx` (v1.0) + `PRD EPIC 6.docx` (v1.0). **Catatan:** backend menyebut PRD Epic 2 v1.3, tetapi file v1.3 belum ada di workspace; `archived_at` dan tabel `activity_logs` ditambahkan berdasarkan kebutuhan backend + kesepakatan tim, bukan kutipan v1.3 |
-| Tabel | `roles`, `users`, `user_roles`, `otp_codes`, `sessions` (Epic 1) · `permissions`, `role_permissions` (Epic 2) · `activity_logs` (fondasi Epic 13, dibuat di Epic 2) · `academic_years`, `subjects`, `teachers`, `classes`, `students`, `teacher_subjects` (Epic 3) · `schedules` (Epic 4) · `teacher_attendances` (Epic 6) · `student_attendances`, `leave_requests`, `permission_letters`, `alpha_daily_summaries`, `alpha_warning_logs` (Epic 5) |
+| File DDL | [`001_epic1_auth.sql`](./sql/001_epic1_auth.sql) (skema Epic 1) · [`002_access_and_encoding.sql`](./sql/002_access_and_encoding.sql) (akses team + encoding) · [`003_add_failed_login_at.sql`](./sql/003_add_failed_login_at.sql) (jendela lockout 15 menit) · [`004_epic2_user_role_management.sql`](./sql/004_epic2_user_role_management.sql) (Epic 2: status nonaktif, metadata role, RBAC) · [`005_otp_length_comment.sql`](./sql/005_otp_length_comment.sql) (komentar OTP 6 karakter) · [`006_drop_username_format_check.sql`](./sql/006_drop_username_format_check.sql) (cabut CHECK format username Epic 2) · [`007_activity_logs.sql`](./sql/007_activity_logs.sql) (fondasi log aktivitas Epic 13) · [`008_add_archived_at.sql`](./sql/008_add_archived_at.sql) (`users.archived_at`) · [`009_activity_logs_target.sql`](./sql/009_activity_logs_target.sql) (target generik log) · [`010_academic_years.sql`](./sql/010_academic_years.sql) (tahun ajaran) · [`011_subjects.sql`](./sql/011_subjects.sql) (mata pelajaran) · [`012_teachers.sql`](./sql/012_teachers.sql) (profil guru) · [`013_classes.sql`](./sql/013_classes.sql) (kelas) · [`014_students.sql`](./sql/014_students.sql) (profil siswa + sinkron NISN) · [`015_teacher_subjects.sql`](./sql/015_teacher_subjects.sql) (mapel guru) · [`016_schedules.sql`](./sql/016_schedules.sql) (jadwal) · [`017_permissions_epic3_epic4.sql`](./sql/017_permissions_epic3_epic4.sql) (permission Epic 3/4) · [`018_backfill_students.sql`](./sql/018_backfill_students.sql) (backfill profil siswa) · [`019_teacher_attendances.sql`](./sql/019_teacher_attendances.sql) (kehadiran guru) · [`020_student_attendances.sql`](./sql/020_student_attendances.sql) (absensi siswa) · [`021_leave_requests.sql`](./sql/021_leave_requests.sql) (izin/sakit) · [`022_permission_letters.sql`](./sql/022_permission_letters.sql) (surat tatib/dispensasi) · [`023_alpha_tracking.sql`](./sql/023_alpha_tracking.sql) (Alpha harian + peringatan) · [`024_permissions_epic5_epic6.sql`](./sql/024_permissions_epic5_epic6.sql) (permission Epic 5/6) · [`025_teacher_attendance_correction.sql`](./sql/025_teacher_attendance_correction.sql) (koreksi status kehadiran guru) · [`026_teaching_journals.sql`](./sql/026_teaching_journals.sql) (jurnal mengajar) · [`027_journal_reminder_logs.sql`](./sql/027_journal_reminder_logs.sql) (pengingat jurnal) · [`028_activity_attendances.sql`](./sql/028_activity_attendances.sql) (absensi kegiatan) · [`029_permissions_epic7_epic8.sql`](./sql/029_permissions_epic7_epic8.sql) (permission Epic 7/8) |
+| Sumber requirement | `PRD Utama.docx` (revisi 3) + `PRD EPIC 1.docx` (v2.1) + `PRD EPIC 2.docx` (v1.0) + `PRD EPIC 3.docx` (v1.1) + `PRD EPIC 4.docx` (v1.0) + `PRD EPIC 5.docx` (v1.0) + `PRD EPIC 6.docx` (v1.0) + `PRD EPIC 7.docx` (v1.0) + `PRD EPIC 8.docx` (v1.0). **Catatan:** backend menyebut PRD Epic 2 v1.3, tetapi file v1.3 belum ada di workspace; `archived_at` dan tabel `activity_logs` ditambahkan berdasarkan kebutuhan backend + kesepakatan tim, bukan kutipan v1.3 |
+| Tabel | `roles`, `users`, `user_roles`, `otp_codes`, `sessions` (Epic 1) · `permissions`, `role_permissions` (Epic 2) · `activity_logs` (fondasi Epic 13, dibuat di Epic 2) · `academic_years`, `subjects`, `teachers`, `classes`, `students`, `teacher_subjects` (Epic 3) · `schedules` (Epic 4) · `teacher_attendances` (Epic 6) · `student_attendances`, `leave_requests`, `permission_letters`, `alpha_daily_summaries`, `alpha_warning_logs` (Epic 5) · `teaching_journals`, `journal_reminder_logs` (Epic 7) · `activity_attendances` (Epic 8) |
 
 ## 1. ERD
 
@@ -49,6 +49,11 @@ erDiagram
     academic_years ||--o{ alpha_daily_summaries : "tahun ajaran"
     students ||--o{ alpha_warning_logs : "peringatan"
     academic_years ||--o{ alpha_warning_logs : "tahun ajaran"
+    schedules ||--o{ teaching_journals : "jurnal (Epic 7)"
+    schedules ||--o| journal_reminder_logs : "pengingat jurnal (Epic 7)"
+    schedules ||--o{ activity_attendances : "absensi kegiatan (Epic 8)"
+    students ||--o{ activity_attendances : "peserta kegiatan"
+    users ||--o{ activity_attendances : "pencatat terakhir"
 
     roles {
         smallint id PK
@@ -249,6 +254,32 @@ erDiagram
         timestamptz triggered_at
     }
 
+    teaching_journals {
+        bigint id PK
+        bigint schedule_id FK,UK "pelajaran atau kegiatan"
+        varchar materi "wajib tidak kosong"
+        text deskripsi_kegiatan "wajib tidak kosong"
+        timestamptz filled_at "pengisian pertama, terkunci"
+        timestamptz updated_at
+    }
+
+    journal_reminder_logs {
+        bigint id PK
+        bigint schedule_id FK,UK "CASCADE"
+        timestamptz triggered_at
+    }
+
+    activity_attendances {
+        bigint id PK
+        bigint schedule_id FK "hanya kegiatan"
+        bigint student_id FK
+        varchar status "hadir|izin|sakit|alpha|dispensasi"
+        text note "nullable"
+        varchar source "manual_wali_kelas|auto_from_leave_request|manual_correction"
+        bigint recorded_by_user_id FK "nullable, SET NULL"
+        timestamptz updated_at
+    }
+
     permissions {
         bigint id PK
         varchar code UK "format module.action"
@@ -419,6 +450,39 @@ Tabel ini dibuat lebih awal karena AC Epic 2 menuntut setiap operasi CUD menghas
 - `alpha_warning_logs` adalah event log ambang 3/5/9, **tanpa UNIQUE**. Deviasi dari PRD: unique `(student_id, academic_year_id, threshold)` menghalangi peringatan terpicu ulang setelah akumulasi turun lalu naik.
 - Index `(academic_year_id, student_id, is_alpha)` dan `(class_id, date)`; warning `(student_id, academic_year_id, triggered_at DESC)`.
 
+### Tabel Epic 7 — jurnal mengajar
+
+#### `teaching_journals` (026)
+- Satu baris per jadwal: `UNIQUE(schedule_id)`; guru/kelas/mapel/tanggal diturunkan dari `schedules`, tidak disimpan ulang.
+- Kolom: `materi varchar(255)`, `deskripsi_kegiatan text`, `filled_at`, `updated_at`.
+- `materi` dan `deskripsi_kegiatan` **wajib tidak kosong** (CHECK `btrim <> ''`).
+- Berlaku untuk jadwal **pelajaran maupun kegiatan** — Epic 7 tidak membatasi tipe, dan tidak bergantung pada `teacher_attendances` (KS-18: guru tidak hadir tetap wajib mengisi jurnal).
+- Trigger `trg_teaching_journals_keep_filled_at` mengunci `filled_at` saat UPDATE agar koreksi Admin tidak menggeser waktu pengisian asli.
+- `updated_at` dipakai F7.4 untuk deteksi data usang. **Tidak ada kolom `version`** (sesuai PRD).
+- FK `schedule_id` **RESTRICT**: jadwal berjurnal tidak bisa dihapus.
+- **Deviasi:** batas "hari yang sama" untuk edit guru divalidasi Backend, bukan CHECK DB (bergantung tanggal server vs tanggal jadwal).
+
+#### `journal_reminder_logs` (027)
+- `UNIQUE(schedule_id)` → job F7.5 idempoten: pengingat terpicu tepat satu kali per jadwal.
+- FK `schedule_id` **ON DELETE CASCADE**: log pengingat bukan riwayat akademik, sehingga tidak menahan hapus jadwal yang belum punya jurnal. Jadwal berjurnal tetap tertahan `teaching_journals`.
+- Index `(triggered_at DESC)` untuk monitoring; index `schedules(schedule_date, end_time)` untuk scan job (tanpa filter tipe).
+
+### Tabel Epic 8 — absensi kegiatan
+
+#### `activity_attendances` (028)
+- Satu baris per `(schedule_id, student_id)` (`UNIQUE`); hanya jadwal `schedule_type = 'kegiatan'` — dijaga trigger `fn_activity_attendances_guard`.
+- Kolom: `status` (5 nilai sama dengan Epic 5), `note`, `source` (`manual_wali_kelas`/`auto_from_leave_request`/`manual_correction`), `recorded_by_user_id` (**SET NULL**), `updated_at`.
+- **Tidak ada snapshot `class_id`/`academic_year_id`** dan **tidak ada `version`** — rekap memakai `schedules.class_id`, koreksi memakai `updated_at` (sesuai PRD).
+- `recorded_by_user_id` SET NULL: baris auto-sinkron F8.3 NULL, dan baris tetap ada setelah akun pelaku dihapus.
+- `leave_requests` (Epic 5) **tidak punya FK** ke sini — hubungan lewat event/penulisan bersamaan; `alpha_daily_summaries` tidak membaca tabel ini.
+- **Konsekuensi:** edit `schedules.class_id` ikut mengubah rekap historis — Backend wajib menolak edit jadwal yang sudah punya absensi.
+
+### Permission Epic 7/8 (029)
+- 8 permission baru: 4 Epic 7 (`journal.fill`, `journal.view`, `journal.view_all`, `journal.manage`) + 4 Epic 8 (`activity_attendance.view_participants`, `.fill`, `.view_all`, `.manage`).
+- 15 grant; total menjadi **51 permission** dan **109 role_permissions** pada database bersih.
+- **Keputusan tim:** Admin juga diberi `journal.view_all` agar bisa masuk halaman koreksi F7.4 (matriks PRD hanya menyebut Waka Kurikulum).
+- Target log ditambah: `TEACHING_JOURNAL`, `JOURNAL_REMINDER`, `ACTIVITY_ATTENDANCE`.
+
 ### Permission Epic 3/4 (017)
 - 23 permission baru: 17 Epic 3 (`student.*`, `teacher.*`, `class.*`, `subject.*`, `academic_year.*`) + 6 Epic 4 (`schedule.*`).
 - Grant mengikuti matriks PRD; total permission menjadi 30 dan `role_permissions` menjadi 61 pada database bersih.
@@ -440,12 +504,16 @@ Tabel ini dibuat lebih awal karena AC Epic 2 menuntut setiap operasi CUD menghas
 | `trg_teacher_attendances_guard` (BEFORE INSERT/UPDATE) | tolak jadwal kegiatan; set status `hadir`/`guru_pengganti` dari perbandingan guru |
 | `trg_student_attendances_guard` (BEFORE INSERT/UPDATE) | tolak jadwal kegiatan; isi snapshot kelas/tahun ajaran; kunci snapshot saat UPDATE |
 | `trg_student_attendances_bump_version` (BEFORE UPDATE) | `version := version + 1` memakai `fn_bump_version` |
+| `trg_teaching_journals_updated_at` (BEFORE UPDATE) | auto-set `updated_at` memakai `fn_set_updated_at` |
+| `trg_teaching_journals_keep_filled_at` (BEFORE UPDATE) | kunci `filled_at` = waktu pengisian pertama |
+| `trg_activity_attendances_updated_at` (BEFORE UPDATE) | auto-set `updated_at` memakai `fn_set_updated_at` |
+| `trg_activity_attendances_guard` (BEFORE INSERT/UPDATE) | tolak jadwal selain `kegiatan` |
 
 ---
 
 ## 3. Deviasi / penambahan dari PRD
 
-Baseline = tabel Bagian 8 PRD Epic 1 + Bagian 8 PRD Epic 2 + Bagian 6 PRD Epic 3 + Bagian 6 PRD Epic 4. Semua kolom PRD dipertahankan; berikut **tambahan & perubahan**:
+Baseline = tabel Bagian 8 PRD Epic 1 + Bagian 8 PRD Epic 2 + Bagian 6 PRD Epic 3 + Bagian 6 PRD Epic 4 + Bagian 6 PRD Epic 5/6 + Bagian 6 PRD Epic 7 + Bagian 6 PRD Epic 8. Semua kolom PRD dipertahankan; berikut **tambahan & perubahan**:
 
 | # | Tabel | Tambahan / Perubahan | Alasan |
 |---|---|---|---|
@@ -477,6 +545,11 @@ Baseline = tabel Bagian 8 PRD Epic 1 + Bagian 8 PRD Epic 2 + Bagian 6 PRD Epic 3
 | 25 | `alpha_daily_summaries` | Tabel ringkasan harian baru (lewat `023`) | PRD menghitung ulang pada setiap tulis; tanpa ringkasan, audit dan peringatan rawan dihitung ganda |
 | 26 | `alpha_warning_logs` | Tanpa UNIQUE `(student_id, academic_year_id, threshold)` (lewat `023`) | Unique PRD menghalangi peringatan terpicu ulang setelah akumulasi turun lalu naik (skenario E1) |
 | 27 | `permissions`/`role_permissions` | 13 permission Epic 5/6 + 33 grant (lewat `024`) | Setiap epic wajib menambahkan permission modulnya sendiri |
+| 28 | `teaching_journals` | CHECK `materi`/`deskripsi_kegiatan` tidak kosong, trigger pengunci `filled_at` (lewat `026`) | PRD menyebut field wajib tanpa constraint; `filled_at` harus tetap berarti "pengisian pertama" setelah koreksi Admin |
+| 29 | `journal_reminder_logs` | FK `schedule_id` **ON DELETE CASCADE** (lewat `027`) | PRD tidak menentukan aksi FK; RESTRICT membuat log disposable menahan hapus jadwal yang belum berjurnal |
+| 30 | `activity_attendances` | Trigger penolak tipe jadwal non-kegiatan (lewat `028`) | PRD hanya memvalidasi di aplikasi; baris kegiatan tidak boleh bocor ke jadwal pelajaran |
+| 31 | `activity_attendances` | Index `(source)` tambahan (lewat `028`) | Rekap/koreksi memfilter penyebab data (`manual_wali_kelas` vs `auto_from_leave_request`) |
+| 32 | `permissions`/`role_permissions` | 8 permission Epic 7/8 + 15 grant, **Admin diberi `journal.view_all`** (lewat `029`) | Admin perlu membuka halaman koreksi F7.4; matriks PRD hanya memberi Waka Kurikulum |
 
 Tidak ada kolom PRD yang **dihapus**. Kolom `active_role_id` tidak dipasang karena sudah dihapus dari PRD v2.1.
 
@@ -500,7 +573,7 @@ Catatan lintas tim akibat #7 dan #11: Backend **tidak boleh lagi** mengandalkan 
 | Sumber NISN (Epic 3) | `students.nisn` = acuan akademik; `users.nisn` = kredensial login; trigger dua arah menjaga keduanya sama | Hanya `users.nisn` (menyimpang dari PRD) atau dua kolom tanpa sinkronisasi (rawan drift) |
 | Model kelas (Epic 3) | `students.class_id` saja; riwayat keanggotaan ditunda ke Epic 9/10 | `class_memberships` per tahun ajaran — lebih future-proof, tetapi menyimpang dari PRD dan menambah kompleksitas Epic 3/4 |
 | Tahun ajaran aktif | Partial unique index + transaksi aktivasi (Backend memakai row lock/unique violation) | Cek aplikasi saja — race condition dua tahun aktif |
-| Kegiatan sekolah (Epic 4) | Tetap pada baris `schedules` (`schedule_type`, `activity_name`); master kegiatan ditunda ke Epic 8 | Tabel `school_activities` sekarang — belum dibutuhkan Epic 4, tetapi Epic 8 perlu normalisasi |
+| Kegiatan sekolah (Epic 4) | Tetap pada baris `schedules` (`schedule_type`, `activity_name`); **Epic 8 memakai baris yang sama**, `school_activities` jadi tidak terpakai | Tabel `school_activities` dipakai Epic 8 — ternyata tidak diperlukan; daftar kegiatan cukup dari `schedules` bertipe `kegiatan` |
 | Slot jadwal | Unique kelas + unique guru + exclusion constraint rentang waktu | Hanya unique kelas (PRD) — guru double-booking dan slot bertumpuk lolos |
 | Optimistic locking jadwal | Kolom `version` + trigger kenaikan otomatis; API membandingkan versi | `updated_at` saja — presisi lebih rendah dan rawan tabrakan jam server |
 | Mapel saat kegiatan | `subject_id` tetap terisi; `activity_name` untuk tampilan | `subject_id NULL` (PRD) — jurnal kehilangan mapel |
@@ -513,6 +586,12 @@ Catatan lintas tim akibat #7 dan #11: Backend **tidak boleh lagi** mengandalkan 
 | Gate absensi siswa | Form F5.1 terbuka bila `teacher_attendances.status IN ('hadir','guru_pengganti')`; `tidak_hadir` membuka fallback F5.2 | "Tidak ada baris" — bertentangan dengan F6.3 yang selalu menulis `tidak_hadir` |
 | QR/kode 30 detik | Cache TTL (Redis/in-memory), tanpa tabel | Tabel token + cleanup job — PRD eksplisit meminta cache |
 | Edit jadwal berabsensi | Backend menolak edit `schedules` yang sudah punya baris absensi | Snapshot mapel/guru di setiap baris absensi — duplikasi lebih besar |
+| Identitas jurnal | Satu baris per `schedule_id`; guru/kelas/mapel diturunkan dari `schedules` | Menyimpan `teacher_id`/`class_id` ulang — rawan drift saat jadwal diedit |
+| Batas edit jurnal (F7.1) | Divalidasi Backend: `schedule_date` = tanggal submit server | CHECK `now()` di DB — salah bila zona waktu/jam server bergeser |
+| Log pengingat jurnal | FK `CASCADE` + `UNIQUE(schedule_id)` | `RESTRICT` — log disposable menahan hapus jadwal; tanpa UNIQUE — pengingat terkirim ganda |
+| Absensi kegiatan | Tabel terpisah `activity_attendances`, hanya tipe `kegiatan`, tanpa snapshot kelas | Memakai `student_attendances` dengan flag — status & sumber berbeda, laporan Alpha jadi tercampur |
+| Alpha kegiatan | `alpha_daily_summaries` hanya membaca `student_attendances` (pelajaran) | Menghitung kegiatan ikut Alpha — kegiatan bukan jam pelajaran |
+| Sinkron izin ke kegiatan (F8.3) | Backend menulis `student_attendances` + `activity_attendances` dalam satu transaksi F5.7 | Polling `activity_logs` — rawan event hilang dan baris tertinggal |
 
 **Status akun:** `active` / `inactive`, dengan alasan & waktu penonaktifan (Epic 2 F2.4). Tidak ada status lain.
 
@@ -537,6 +616,10 @@ erDiagram
     schedules ||--o| teacher_attendances : "kehadiran guru (Epic 6)"
     schedules ||--o{ student_attendances : "absensi siswa (Epic 5)"
     schedules ||--o{ teaching_journals   : "isian guru (Epic 7)"
+    schedules ||--o| journal_reminder_logs : "pengingat jurnal (Epic 7)"
+    schedules ||--o{ activity_attendances : "absensi kegiatan (Epic 8)"
+    students ||--o{ activity_attendances : "peserta kegiatan"
+    users ||--o{ activity_attendances : "pencatat terakhir"
     students ||--o{ leave_requests : "izin/sakit (maks 09.00)"
     students ||--o{ permission_letters   : "surat tatib/dispensasi"
     students ||--o{ alpha_daily_summaries : "alpha harian"
@@ -553,14 +636,16 @@ erDiagram
     class_officers  { bigint id PK, int class_id FK, bigint student_id FK, varchar position }
     schedules       { bigint id PK, date schedule_date, time start_time, time end_time, bigint class_id FK, bigint subject_id FK, bigint teacher_id FK, varchar schedule_type, varchar activity_name, bigint created_by FK, int version }
     teacher_subjects { bigint teacher_id PK,FK, bigint subject_id PK,FK }
-    school_activities { bigint id PK, date activity_date, varchar name "Epic 8" }
+    school_activities { bigint id PK, date activity_date, varchar name "belum dipakai" }
     teacher_attendances { bigint id PK, bigint schedule_id FK,UK, varchar status "hadir|guru_pengganti|tidak_hadir", bigint confirmed_teacher_id FK, varchar confirmation_method, timestamptz confirmed_at, bigint generated_by_user_id FK, varchar generated_by_role }
     student_attendances { bigint id PK, bigint schedule_id FK, bigint student_id FK, bigint class_id FK "snapshot", bigint academic_year_id FK "snapshot", varchar status, varchar source, bigint recorded_by FK, varchar note, int version }
     leave_requests  { bigint id PK, bigint student_id FK, bigint class_id FK "snapshot", varchar type, date date, varchar status, bigint reviewed_by FK }
     permission_letters { bigint id PK, bigint student_id FK, varchar type, bigint uploaded_by FK, varchar evidence_file_url }
     alpha_daily_summaries { bigint student_id PK,FK, date date PK, bigint academic_year_id FK, bigint class_id FK, smallint lesson_total, smallint lesson_alpha, boolean is_alpha }
     alpha_warning_logs { bigint id PK, bigint student_id FK, bigint academic_year_id FK, smallint threshold "3|5|9", smallint alpha_days, timestamptz triggered_at }
-    teaching_journals { bigint id PK, bigint schedule_id FK, text materi, text description, boolean submitted }
+    teaching_journals { bigint id PK, bigint schedule_id FK,UK, varchar materi, text deskripsi_kegiatan, timestamptz filled_at, timestamptz updated_at }
+    journal_reminder_logs { bigint id PK, bigint schedule_id FK,UK "CASCADE", timestamptz triggered_at }
+    activity_attendances { bigint id PK, bigint schedule_id FK "hanya kegiatan", bigint student_id FK, varchar status, varchar source, bigint recorded_by_user_id FK "SET NULL", text note }
     notifications   { bigint id PK, bigint user_id FK, text payload, boolean is_read }
     activity_logs   { bigint id PK, bigint actor_user_id, bigint target_user_id, varchar target_type, bigint target_id, varchar action, jsonb snapshot, timestamptz created_at }
     roles           { smallint id PK, varchar name UK, varchar label, varchar category, boolean is_assignable }
@@ -573,10 +658,12 @@ erDiagram
 1. **`users` vs `students`/`teachers`** — `nisn` tetap ada di `users` karena registrasi siswa (F1.1) menuntut NISN sejak akun dibuat; `students.nisn` menjadi acuan akademik dan disinkronkan trigger. Profil siswa/guru berupa tabel sendiri yang terhubung lewat `user_id` FK → `users`.
 2. **Absensi per jam pelajaran** — `schedules.id` menjadi identitas sesi (1 baris = tanggal x kelas x jam), sehingga absensi benar-benar *per mata pelajaran per pertemuan*. Tidak ada `attendance_sessions` terpisah. QR 30 detik hanya ada di cache; kehadiran guru dicatat di `teacher_attendances`, lalu form F5.1 menulis `student_attendances`.
 3. **Guru pengganti** — `teacher_attendances.status` berisi `hadir | guru_pengganti | tidak_hadir`. Pengganti dideteksi dari `confirmed_teacher_id <> schedules.teacher_id` (tanpa kolom `substitute_of`), dan status ditentukan trigger agar tidak bisa dikirim klien.
-4. **Jadwal berbasis tanggal** — `schedules.schedule_date` + `start_time`/`end_time` (bukan hari-in-a-week). Kegiatan sekolah pada Epic 4 memakai `schedule_type = 'kegiatan'` + `activity_name`; master `school_activities`/`schedule_overrides` disiapkan untuk Epic 8. Slot kelas/guru dijaga unique + exclusion constraint.
-5. **Jurnal terpisah dari absensi** — `teaching_journals` tetap ada meski `teacher_attendances.status = 'tidak_hadir'` (PRD KS-18), dengan flag `submitted` untuk menandai "Guru Mapel tidak mengisi jurnal".
+4. **Jadwal berbasis tanggal** — `schedules.schedule_date` + `start_time`/`end_time` (bukan hari-in-a-week). Kegiatan sekolah memakai `schedule_type = 'kegiatan'` + `activity_name`; **Epic 8 memakai baris kegiatan di `schedules` itu sendiri**, sehingga `school_activities` (rencana Epic 8) menjadi tidak terpakai dan ditunda. Slot kelas/guru dijaga unique + exclusion constraint.
+5. **Jurnal terpisah dari absensi** — `teaching_journals` ada untuk jadwal pelajaran maupun kegiatan dan tidak bergantung pada `teacher_attendances` (PRD KS-18): guru yang tidak hadir tetap wajib mengisi. Tidak ada flag `submitted`; "Guru tidak mengisi" dipantau lewat ketiadaan baris + `journal_reminder_logs`.
 6. **Multi-role** — otorisasi seluruh modul dihitung dari union `user_roles`; tidak ada kolom "role aktif" di tabel mana pun.
 7. **FK ke `users.id` wajib `ON DELETE RESTRICT`** pada seluruh tabel epic berikutnya — F2.6 hanya mengizinkan penghapusan akun staf yang tidak punya riwayat; cascade hanya berlaku untuk tabel Epic 1 (`user_roles`, `sessions`, `otp_codes`).
 8. **`activity_logs`** dimiliki Epic 13, tetapi tabelnya **dibuat di Epic 2** (`007`) sebagai fondasi agar event CUD bisa disimpan dan diverifikasi. Epic 2 menulis 7 event kanonik akun; Epic 3/4 menambah event master data dan jadwal memakai `target_type` + `target_id` generik (`009`). Epic 13 menambah fitur tampilan/filter, bukan membuat ulang tabel. Tanpa FK agar log tetap utuh setelah target dihapus.
-9. **Epic 3/4/5/6 sudah fisik di database** — `academic_years`, `subjects`, `teachers`, `classes`, `students`, `teacher_subjects`, `schedules` (`010`-`016`); `teacher_attendances` (`019`); `student_attendances`, `leave_requests`, `permission_letters`, `alpha_daily_summaries`, `alpha_warning_logs` (`020`-`023`). `class_memberships`, `class_officers`, `teaching_journals`, `notifications`, dan `school_activities` masih rencana Epic 7-12.
-10. **Absensi menyimpan snapshot** — `student_attendances.class_id`/`academic_year_id` dan `leave_requests.class_id` diisi saat tulis. Rekap per kelas tetap benar setelah siswa pindah kelas, tanpa tabel riwayat keanggotaan yang baru dibuat Epic 9/10.
+9. **Epic 1–8 sudah fisik di database** — `academic_years`, `subjects`, `teachers`, `classes`, `students`, `teacher_subjects`, `schedules` (`010`-`016`); `teacher_attendances` (`019`, `025`); `student_attendances`, `leave_requests`, `permission_letters`, `alpha_daily_summaries`, `alpha_warning_logs` (`020`-`023`); `teaching_journals`, `journal_reminder_logs` (`026`, `027`); `activity_attendances` (`028`). `class_memberships`, `class_officers`, `notifications`, dan `school_activities` masih rencana Epic 9-12.
+10. **Absensi menyimpan snapshot** — `student_attendances.class_id`/`academic_year_id` dan `leave_requests.class_id` diisi saat tulis. Rekap per kelas tetap benar setelah siswa pindah kelas, tanpa tabel riwayat keanggotaan yang baru dibuat Epic 9/10. **Epic 8 tidak menyimpan snapshot** (keputusan tim, sesuai PRD): rekap memakai `schedules.class_id`, sehingga Backend wajib menolak edit jadwal yang sudah punya absensi.
+11. **Alpha harian tidak terpengaruh Epic 8** — `alpha_daily_summaries` hanya menghitung `student_attendances` (jadwal pelajaran). Status `alpha` pada `activity_attendances` adalah status kehadiran kegiatan, bukan jam Alpha.
+12. **F8.3 ditulis dalam satu transaksi** — saat F5.7 menyetujui/menolak pengajuan, Backend menulis `student_attendances` lalu `activity_attendances` (bila tanggal pengajuan jatuh pada jadwal kegiatan) dalam transaksi yang sama, baru menulis event `LEAVE_REQUEST_APPROVED`/`REJECTED` untuk audit. Tidak ada FK dari `leave_requests` ke `activity_attendances`.
