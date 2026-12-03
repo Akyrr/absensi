@@ -306,10 +306,7 @@ erDiagram
         timestamptz created_at
     }
 
-    note right of activity_logs
-        Tanpa FK (actor & target tidak di-relasikan)
-        agar log tetap utuh setelah target dihapus
-    end note
+    %% activity_logs sengaja tanpa FK agar log tetap utuh setelah target dihapus
 
     academic_year_migrations {
         bigint id PK
@@ -692,31 +689,209 @@ erDiagram
     roles ||--o{ role_permissions : "diberi izin (Epic 2)"
     permissions ||--o{ role_permissions : "kamus izin (Epic 2)"
 
-    academic_years { int id PK "tahun ajaran + semester" }
-    subjects        { int id PK "mata pelajaran" }
-    classes         { int id PK "kelas + wali kelas" }
-    students        { bigint id PK, bigint user_id FK, varchar nisn UK, int class_id FK, varchar siswa_inti_position "Epic 9" }
-    teachers        { bigint id PK, bigint user_id FK }
-    class_memberships { bigint id PK, int class_id FK, bigint student_id FK }
-    class_officers  { bigint id PK, int class_id FK, bigint student_id FK, varchar position }
-    schedules       { bigint id PK, date schedule_date, time start_time, time end_time, bigint class_id FK, bigint subject_id FK, bigint teacher_id FK, varchar schedule_type, varchar activity_name, bigint created_by FK, int version }
-    teacher_subjects { bigint teacher_id PK,FK, bigint subject_id PK,FK }
-    school_activities { bigint id PK, date activity_date, varchar name "belum dipakai" }
-    teacher_attendances { bigint id PK, bigint schedule_id FK,UK, varchar status "hadir|guru_pengganti|tidak_hadir", bigint confirmed_teacher_id FK, varchar confirmation_method, timestamptz confirmed_at, bigint generated_by_user_id FK, varchar generated_by_role }
-    student_attendances { bigint id PK, bigint schedule_id FK, bigint student_id FK, bigint class_id FK "snapshot", bigint academic_year_id FK "snapshot", varchar status, varchar source, bigint recorded_by FK, varchar note, int version }
-    leave_requests  { bigint id PK, bigint student_id FK, bigint class_id FK "snapshot", varchar type, date date, varchar status, bigint reviewed_by FK }
-    permission_letters { bigint id PK, bigint student_id FK, varchar type, bigint uploaded_by FK, varchar evidence_file_url }
-    alpha_daily_summaries { bigint student_id PK,FK, date date PK, bigint academic_year_id FK, bigint class_id FK, smallint lesson_total, smallint lesson_alpha, boolean is_alpha }
-    alpha_warning_logs { bigint id PK, bigint student_id FK, bigint academic_year_id FK, smallint threshold "3|5|9", smallint alpha_days, timestamptz triggered_at }
-    teaching_journals { bigint id PK, bigint schedule_id FK,UK, varchar materi, text deskripsi_kegiatan, timestamptz filled_at, timestamptz updated_at }
-    journal_reminder_logs { bigint id PK, bigint schedule_id FK,UK "CASCADE", timestamptz triggered_at }
-    activity_attendances { bigint id PK, bigint schedule_id FK "hanya kegiatan", bigint student_id FK, varchar status, varchar source, bigint recorded_by_user_id FK "SET NULL", text note }
-    academic_year_migrations { bigint id PK, varchar migration_type, varchar status "running|completed|failed", bigint academic_year_from_id FK, bigint academic_year_to_id FK "nullable", integer students_promoted_count, integer students_graduated_count, integer classes_created_count, bigint executed_by_user_id FK "SET NULL", timestamptz executed_at }
-    notifications   { bigint id PK, bigint user_id FK, text payload, boolean is_read }
-    activity_logs   { bigint id PK, bigint actor_user_id, bigint target_user_id, varchar target_type, bigint target_id, varchar action, jsonb snapshot, timestamptz created_at }
-    roles           { smallint id PK, varchar name UK, varchar label, varchar category, boolean is_assignable }
-    permissions     { bigint id PK, varchar code UK, varchar module }
-    role_permissions { smallint role_id PK,FK, bigint permission_id PK,FK }
+    academic_years {
+        bigint id PK
+        varchar name UK "tahun ajaran + semester"
+    }
+
+    subjects {
+        bigint id PK
+        varchar code UK
+        varchar name
+    }
+
+    classes {
+        bigint id PK
+        varchar name "kelas + wali kelas"
+        bigint academic_year_id FK
+    }
+
+    students {
+        bigint id PK
+        bigint user_id FK,UK
+        varchar nisn UK
+        bigint class_id FK "nullable, Epic 9"
+        varchar siswa_inti_position "nullable, Epic 9"
+    }
+
+    teachers {
+        bigint id PK
+        bigint user_id FK,UK
+    }
+
+    class_memberships {
+        bigint id PK
+        bigint class_id FK
+        bigint student_id FK
+    }
+
+    class_officers {
+        bigint id PK
+        bigint class_id FK
+        bigint student_id FK
+        varchar position
+    }
+
+    schedules {
+        bigint id PK
+        date schedule_date
+        time start_time
+        time end_time
+        bigint class_id FK
+        bigint subject_id FK
+        bigint teacher_id FK
+        varchar schedule_type
+        varchar activity_name
+        bigint created_by FK
+        integer version
+    }
+
+    teacher_subjects {
+        bigint teacher_id PK,FK
+        bigint subject_id PK,FK
+    }
+
+    school_activities {
+        bigint id PK
+        date activity_date
+        varchar name "belum dipakai"
+    }
+
+    teacher_attendances {
+        bigint id PK
+        bigint schedule_id FK,UK
+        varchar status "hadir|guru_pengganti|tidak_hadir"
+        bigint confirmed_teacher_id FK
+        varchar confirmation_method
+        timestamptz confirmed_at
+        bigint generated_by_user_id FK
+        varchar generated_by_role
+    }
+
+    student_attendances {
+        bigint id PK
+        bigint schedule_id FK
+        bigint student_id FK
+        bigint class_id FK "snapshot"
+        bigint academic_year_id FK "snapshot"
+        varchar status
+        varchar source
+        bigint recorded_by FK
+        varchar note
+        integer version
+    }
+
+    leave_requests {
+        bigint id PK
+        bigint student_id FK
+        bigint class_id FK "snapshot"
+        varchar type
+        date date
+        varchar status
+        bigint reviewed_by FK
+    }
+
+    permission_letters {
+        bigint id PK
+        bigint student_id FK
+        varchar type
+        bigint uploaded_by FK
+        varchar evidence_file_url
+    }
+
+    alpha_daily_summaries {
+        bigint student_id PK,FK
+        date date PK
+        bigint academic_year_id FK
+        bigint class_id FK
+        smallint lesson_total
+        smallint lesson_alpha
+        boolean is_alpha
+    }
+
+    alpha_warning_logs {
+        bigint id PK
+        bigint student_id FK
+        bigint academic_year_id FK
+        smallint threshold "3|5|9"
+        smallint alpha_days
+        timestamptz triggered_at
+    }
+
+    teaching_journals {
+        bigint id PK
+        bigint schedule_id FK,UK
+        varchar materi
+        text deskripsi_kegiatan
+        timestamptz filled_at
+        timestamptz updated_at
+    }
+
+    journal_reminder_logs {
+        bigint id PK
+        bigint schedule_id FK,UK "CASCADE"
+        timestamptz triggered_at
+    }
+
+    activity_attendances {
+        bigint id PK
+        bigint schedule_id FK "hanya kegiatan"
+        bigint student_id FK
+        varchar status
+        varchar source
+        bigint recorded_by_user_id FK "SET NULL"
+        text note
+    }
+
+    academic_year_migrations {
+        bigint id PK
+        varchar migration_type
+        varchar status "running|completed|failed"
+        bigint academic_year_from_id FK
+        bigint academic_year_to_id FK "nullable"
+        integer students_promoted_count
+        integer students_graduated_count
+        integer classes_created_count
+        bigint executed_by_user_id FK "SET NULL"
+        timestamptz executed_at
+    }
+
+    notifications {
+        bigint id PK
+        bigint user_id FK
+        text payload
+        boolean is_read
+    }
+
+    activity_logs {
+        bigint id PK
+        bigint actor_user_id "tanpa FK"
+        bigint target_user_id "tanpa FK"
+        varchar target_type
+        bigint target_id "tanpa FK"
+        varchar action
+        jsonb snapshot
+        timestamptz created_at
+    }
+
+    roles {
+        smallint id PK
+        varchar name UK
+        varchar label
+        varchar category
+        boolean is_assignable
+    }
+
+    permissions {
+        bigint id PK
+        varchar code UK
+        varchar module
+    }
+
+    role_permissions {
+        smallint role_id PK,FK
+        bigint permission_id PK,FK
+    }
 ```
 
 ### Catatan arsitektural
