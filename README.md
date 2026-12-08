@@ -7,7 +7,7 @@ Dokumen operasional: cara menjalankan skema, konvensi migrasi, dan backup/restor
 | DBMS | PostgreSQL (diuji pada PostgreSQL 18.6 / Windows) |
 | Folder DDL | [`sql/`](./sql) — migrasi `NNN_keterangan.sql`, dijalankan berurutan dari `001` |
 | Backup | [`absensi.dump`](./dump/absensi.dump) (snapshot skema + seed) |
-| Info/Desain | [DESAIN.md](./DESAIN.md) |
+| Info/Desain | [DESAIN.md](./DESAIN.md) (baseline Epic 1-10) · [DESAIN_REVISI6.md](./DESAIN_REVISI6.md) (kondisi berlaku: Epic 4/11/12/13 + perubahan Revisi 6) |
 
 ## Cara menjalankan
 
@@ -41,7 +41,7 @@ Jalankan **hanya file migrasi terbaru** yang belum pernah dijalankan pada DB ter
 psql -U user lu -d absensi -v ON_ERROR_STOP=1 -f database\sql\NNN_keterangan.sql
 ```
 
-**Idempotensi:** seluruh file `.sql` **aman dijalankan berulang** (`CREATE ... IF NOT EXISTS`, seed `ON CONFLICT DO NOTHING`, `GRANT`/`ALTER` tidak error bila sudah terpenuhi).
+**Idempotensi:** file migrasi **Revisi 6 (`036`-`047`)** aman dijalankan berulang (`CREATE ... IF NOT EXISTS`, `ON CONFLICT`, `DROP ... IF EXISTS`, guard `DO $$`). Rantai penuh `001`-`047` **tidak** dirancang untuk diulang dari awal pada DB yang sudah termigrasi, karena migrasi lama bersifat final dan sebagian kolomnya sudah dihapus (contoh: `001` masih menyebut `users.nisn` yang dihapus `036`). Untuk menguji rantai penuh, buat database baru lalu jalankan `001`-`047` berurutan.
 
 ## Konvensi file migrasi
 
@@ -57,7 +57,24 @@ psql -U user lu -d absensi -v ON_ERROR_STOP=1 -f database\sql\NNN_keterangan.sql
 
 ### Proses penambahan permission (Epic 3+)
 
-Setiap epic baru **wajib menambahkan permission modulnya** ke tabel `permissions` + pemberiannya ke `role_permissions` lewat file migrasi masing-masing (contoh: `004` menambahkan 7 permission Epic 2; `017` menambahkan 23 permission Epic 3/4; `024` menambahkan 13 permission Epic 5/6; `029` menambahkan 8 permission Epic 7/8; `032` menambahkan 5 permission Epic 9; `035` menambahkan 1 permission Epic 10). Total pada DB bersih: 57 permission dan 117 `role_permissions`. FK ke `users.id` pada tabel epic berikutnya juga wajib `ON DELETE RESTRICT` (dibutuhkan F2.6 - akun hanya boleh dihapus tanpa riwayat).
+Setiap epic baru **wajib menambahkan permission modulnya** ke tabel `permissions` + pemberiannya ke `role_permissions` lewat file migrasi masing-masing (contoh: `004` menambahkan 7 permission Epic 2; `017` menambahkan 23 permission Epic 3/4; `024` menambahkan 13 permission Epic 5/6; `029` menambahkan 8 permission Epic 7/8; `032` menambahkan 5 permission Epic 9; `035` menambahkan 1 permission Epic 10). Sejak Revisi 6, `045` menetapkan ulang seluruh RBAC kanonik. Total pada DB bersih: **76 permission dan 184 `role_permissions`**. FK ke `users.id` pada tabel epic berikutnya juga wajib `ON DELETE RESTRICT` (dibutuhkan F2.6 - akun hanya boleh dihapus tanpa riwayat).
+
+### Migrasi Revisi 6 (036-047)
+
+| File | Isi |
+|---|---|
+| `036_epic1_epic2_account_revision6.sql` | Hapus `users.nisn`, `deactivation_reason`, `archived`, CHECK status |
+| `037_epic3_master_data_revision6.sql` | `class_unassigned_at`, NIP unik, partial unique wali kelas, `semester` |
+| `038_epic4_schedule_calendar.sql` | `schedule_templates`, `school_holidays`, `school_activities`, reshape `schedules` |
+| `039_epic5_6_7_operational.sql` | Absensi siswa/guru/jurnal, izin, surat, alpha |
+| `040_epic8_activity_attendance.sql` | `activity_attendances` berbasis kegiatan terpusat |
+| `041_epic10_migration_history.sql` | Riwayat migrasi tahun ajaran kanonik |
+| `042_epic11_export_jobs.sql` | Tabel utilitas `export_jobs` |
+| `043_epic12_notifications.sql` | Tabel `notifications` |
+| `044_epic13_activity_logs.sql` | `activity_logs` kanonik + idempotency |
+| `045_permissions_revision6.sql` | 76 permission + 184 grant kanonik |
+| `046_cleanup_revision6_functions.sql` | Pembersihan fungsi pasca rename/hapus kolom |
+| `047_students_class_unassigned_insert.sql` | `class_unassigned_at` terisi saat INSERT siswa tanpa kelas |
 
 ## Berbagi database (dump & restore)
 

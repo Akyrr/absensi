@@ -1,5 +1,7 @@
 # Desain Database — E-Absensi
 
+> **Perhatian:** dokumen ini adalah **baseline Epic 1-10 sebelum PRD Revisi 6**. Untuk kondisi database yang berlaku sekarang (Epic 4/11/12/13 baru, perubahan tabel lama, dan RBAC kanonik 76 permission), lihat **[DESAIN_REVISI6.md](./DESAIN_REVISI6.md)**. Bagian di bawah tetap dipertahankan sebagai catatan historis dan rasional desain awal.
+
 **Scope dokumen ini:** Epic 1 — *Authentication & Account Management* + Epic 2 — *User & Role Management* + Epic 3 — *Master Data* + Epic 4 — *Jadwal* + Epic 5 — *Absensi Siswa* + Epic 6 — *Kehadiran Guru & QR* + Epic 7 — *Jurnal Mengajar* + Epic 8 — *Absensi Kegiatan* + Epic 9 — *Kelas & Siswa Inti* + Epic 10 — *Migrasi Tahun Ajaran* (detail, siap implementasi) + peta arsitektural seluruh sistem.
 
 Cara menjalankan skema, konvensi migrasi, dan backup/restore ada di [README.md](./README.md).
