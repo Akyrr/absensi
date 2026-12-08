@@ -2,7 +2,7 @@
 
 **Status:** berlaku. Menggantikan bagian desain di [`DESAIN.md`](./DESAIN.md) yang bertanda baseline (Epic 1-10 sebelum Revisi 6).
 
-Dokumen ini mencatat **perubahan fisik database** yang sudah diterapkan lewat migrasi `036`-`047`:
+Dokumen ini mencatat **perubahan fisik database** yang sudah diterapkan lewat migrasi `036`-`048`:
 
 - tabel baru Epic 4, 11, 12, 13;
 - perubahan tabel lama Epic 1-10 yang terkena PRD Revisi 6;
@@ -41,6 +41,7 @@ Sumber kebenaran requirement: folder `prd epic baru` (`PRD_Epic01`-`PRD_Epic14`)
 | `045_permissions_revision6.sql` | 76 permission + 184 grant kanonik. |
 | `046_cleanup_revision6_functions.sql` | Bersihkan fungsi yang masih menyentuh kolom lama. |
 | `047_students_class_unassigned_insert.sql` | `class_unassigned_at` diisi juga saat INSERT siswa tanpa kelas. |
+| `048_dummy_accounts.sql` | 7 akun dummy (satu per role) + kelas/mapel demo untuk API testing. |
 
 Semua file idempotent, ASCII-only, dan dibungkus `BEGIN`/`COMMIT`.
 
@@ -475,3 +476,27 @@ SELECT table_name, column_name
      OR (table_name='schedules' AND column_name IN ('schedule_date','schedule_type','activity_name','version'))
      OR (table_name='academic_years' AND column_name='active_semester'));
 ```
+
+---
+
+## 10. Akun dummy (API testing)
+
+Migrasi `048_dummy_accounts.sql` menanam 7 akun demo, satu akun per role. Password semua akun: **`Demo123!`**.
+
+| Email | Username | Role | Profil pendukung |
+|---|---|---|---|
+| `admin@demo.local` | `demo.admin` | `admin` | - |
+| `waka.kurikulum@demo.local` | `demo.wakakur` | `waka_kurikulum` | - |
+| `waka.kesiswaan@demo.local` | `demo.wakasis` | `waka_kesiswaan` | - |
+| `guru@demo.local` | `demo.guru` | `guru_mapel` | `teachers.nip = DEMO-NIP-001`; mengampu `DEMO-MTK` |
+| `wali@demo.local` | `demo.wali` | `wali_kelas` | `teachers.nip = DEMO-NIP-002`; wali kelas `X Demo` |
+| `siswa.inti@demo.local` | `demo.siswainti` | `siswa_inti` | NISN `0000000001`, kelas `X Demo`, posisi `ketua_kelas` |
+| `siswa@demo.local` | `demo.siswa` | `siswa` | NISN `0000000002`, kelas `X Demo` |
+
+Data pendukung: tahun ajaran `2026/2027` (semester 1), mapel `DEMO-MTK`, kelas `X Demo` (grade 10). Tahun ajaran demo hanya diaktifkan bila belum ada tahun ajaran aktif lain.
+
+Catatan:
+
+- Data demo, bukan produksi. Jangan jalankan migrasi `048` di DB produksi.
+- Migrasi `048` idempotent; akun yang sudah ada tidak diduplikasi dan password tidak diubah.
+- Setiap akun hanya memegang satu role agar hasil uji permission tidak tercampur.
