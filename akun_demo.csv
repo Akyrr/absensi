@@ -1,0 +1,8 @@
+﻿Email,Username,Role,Profil
+admin@demo.local,demo.admin,admin,-
+waka.kurikulum@demo.local,demo.wakakur,waka_kurikulum,-
+waka.kesiswaan@demo.local,demo.wakasis,waka_kesiswaan,-
+guru@demo.local,demo.guru,guru_mapel,"NIP DEMO-NIP-001, mengampu DEMO-MTK"
+wali@demo.local,demo.wali,wali_kelas,"NIP DEMO-NIP-002, wali kelas X Demo"
+siswa.inti@demo.local,demo.siswainti,siswa_inti,"NISN 0000000001, kelas X Demo, Ketua Kelas"
+siswa@demo.local,demo.siswa,siswa,"NISN 0000000002, kelas X Demo"
