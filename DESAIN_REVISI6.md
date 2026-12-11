@@ -2,11 +2,11 @@
 
 **Status:** berlaku. Menggantikan bagian desain di [`DESAIN.md`](./DESAIN.md) yang bertanda baseline (Epic 1-10 sebelum Revisi 6).
 
-Dokumen ini mencatat **perubahan fisik database** yang sudah diterapkan lewat migrasi `036`-`048`:
+Dokumen ini mencatat **perubahan fisik database** yang sudah diterapkan lewat migrasi `036`-`050`:
 
 - tabel baru Epic 4, 11, 12, 13;
 - perubahan tabel lama Epic 1-10 yang terkena PRD Revisi 6;
-- matriks RBAC kanonik (76 permission, 184 grant).
+- matriks RBAC kanonik (76 permission, 184 grant) plus tambahan `permission_letter.view_all` (total 77 permission / 185 grant).
 
 Sumber kebenaran requirement: folder `prd epic baru` (`PRD_Epic01`-`PRD_Epic14`).
 
@@ -42,6 +42,7 @@ Sumber kebenaran requirement: folder `prd epic baru` (`PRD_Epic01`-`PRD_Epic14`)
 | `046_cleanup_revision6_functions.sql` | Bersihkan fungsi yang masih menyentuh kolom lama. |
 | `047_students_class_unassigned_insert.sql` | `class_unassigned_at` diisi juga saat INSERT siswa tanpa kelas. |
 | `048_dummy_accounts.sql` | 7 akun dummy (satu per role) + kelas/mapel demo untuk API testing. |
+| `050_permission_letter_view_all.sql` | Permission `permission_letter.view_all` + grant `waka_kurikulum`. |
 
 Semua file idempotent, ASCII-only, dan dibungkus `BEGIN`/`COMMIT`.
 
@@ -308,7 +309,7 @@ CHECK pasangan: `next_semester` tanpa `to_academic_year_id`; `grade_promotion` w
 
 ---
 
-## 7. Matriks permission kanonik (76 permission / 184 grant)
+## 7. Matriks permission kanonik (77 permission / 185 grant)
 
 Format: `permission` -> role penerima.
 
@@ -374,6 +375,9 @@ Format: `permission` -> role penerima.
 | `leave_request.view_class_summary` | siswa, siswa_inti, wali_kelas |
 | `permission_letter.upload` | siswa_inti |
 | `permission_letter.view` | admin, waka_kurikulum, waka_kesiswaan, guru_mapel, wali_kelas, siswa_inti |
+| `permission_letter.view_all` | waka_kurikulum |
+
+Catatan: `permission_letter.view_all` adalah tambahan di luar daftar permission PRD Revisi 6 (ditambahkan via `050` untuk kebutuhan akses lintas kelas Waka Kurikulum).
 
 ### Kehadiran guru
 | Permission | Role |
@@ -457,8 +461,8 @@ Fungsi yang dihapus: `fn_sync_students_users_nisn`, `fn_schedules_bump_version`,
 -- Jumlah objek
 SELECT count(*) FROM information_schema.tables
  WHERE table_schema='public' AND table_type='BASE TABLE';          -- 31
-SELECT count(*) FROM permissions;                                   -- 76
-SELECT count(*) FROM role_permissions;                              -- 184
+SELECT count(*) FROM permissions;                                   -- 77
+SELECT count(*) FROM role_permissions;                              -- 185
 
 -- Tabel baru Revisi 6
 SELECT table_name FROM information_schema.tables
@@ -481,17 +485,17 @@ SELECT table_name, column_name
 
 ## 10. Akun dummy (API testing)
 
-Migrasi `048_dummy_accounts.sql` menanam 7 akun demo, satu akun per role. Password semua akun: **`Demo123!`**.
+Migrasi `048_dummy_accounts.sql` menanam 7 akun demo, satu akun per role. Password semua akun: **`12345`**. Domain `@example.com` reserved (RFC 2606), jadi OTP/email uji tidak masuk inbox orang sungguhan.
 
 | Email | Username | Role | Profil pendukung |
 |---|---|---|---|
-| `admin@demo.local` | `demo.admin` | `admin` | - |
-| `waka.kurikulum@demo.local` | `demo.wakakur` | `waka_kurikulum` | - |
-| `waka.kesiswaan@demo.local` | `demo.wakasis` | `waka_kesiswaan` | - |
-| `guru@demo.local` | `demo.guru` | `guru_mapel` | `teachers.nip = DEMO-NIP-001`; mengampu `DEMO-MTK` |
-| `wali@demo.local` | `demo.wali` | `wali_kelas` | `teachers.nip = DEMO-NIP-002`; wali kelas `X Demo` |
-| `siswa.inti@demo.local` | `demo.siswainti` | `siswa_inti` | NISN `0000000001`, kelas `X Demo`, posisi `ketua_kelas` |
-| `siswa@demo.local` | `demo.siswa` | `siswa` | NISN `0000000002`, kelas `X Demo` |
+| `admin@example.com` | `admin` | `admin` | - |
+| `waka.kurikulum@example.com` | `wakakur` | `waka_kurikulum` | - |
+| `waka.kesiswaan@example.com` | `wakasis` | `waka_kesiswaan` | - |
+| `guru@example.com` | `guru` | `guru_mapel` | `teachers.nip = DEMO-NIP-001`; mengampu `DEMO-MTK` |
+| `wali@example.com` | `wali` | `wali_kelas` | `teachers.nip = DEMO-NIP-002`; wali kelas `X Demo` |
+| `siswa.inti@example.com` | `siswainti` | `siswa_inti` | NISN `0000000001`, kelas `X Demo`, posisi `ketua_kelas` |
+| `siswa@example.com` | `siswa` | `siswa` | NISN `0000000002`, kelas `X Demo` |
 
 Data pendukung: tahun ajaran `2026/2027` (semester 1), mapel `DEMO-MTK`, kelas `X Demo` (grade 10). Tahun ajaran demo hanya diaktifkan bila belum ada tahun ajaran aktif lain.
 

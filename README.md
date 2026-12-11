@@ -41,7 +41,7 @@ Jalankan **hanya file migrasi terbaru** yang belum pernah dijalankan pada DB ter
 psql -U user lu -d absensi -v ON_ERROR_STOP=1 -f database\sql\NNN_keterangan.sql
 ```
 
-**Idempotensi:** file migrasi **Revisi 6 (`036`-`049`)** aman dijalankan berulang (`CREATE ... IF NOT EXISTS`, `ON CONFLICT`, `DROP ... IF EXISTS`, guard `DO $$`). Rantai penuh `001`-`049` **tidak** dirancang untuk diulang dari awal pada DB yang sudah termigrasi, karena migrasi lama bersifat final dan sebagian kolomnya sudah dihapus (contoh: `001` masih menyebut `users.nisn` yang dihapus `036`). Untuk menguji rantai penuh, buat database baru lalu jalankan `001`-`049` berurutan.
+**Idempotensi:** file migrasi **Revisi 6 (`036`-`050`)** aman dijalankan berulang (`CREATE ... IF NOT EXISTS`, `ON CONFLICT`, `DROP ... IF EXISTS`, guard `DO $$`). Rantai penuh `001`-`050` **tidak** dirancang untuk diulang dari awal pada DB yang sudah termigrasi, karena migrasi lama bersifat final dan sebagian kolomnya sudah dihapus (contoh: `001` masih menyebut `users.nisn` yang dihapus `036`). Untuk menguji rantai penuh, buat database baru lalu jalankan `001`-`050` berurutan.
 
 ## Konvensi file migrasi
 
@@ -57,9 +57,9 @@ psql -U user lu -d absensi -v ON_ERROR_STOP=1 -f database\sql\NNN_keterangan.sql
 
 ### Proses penambahan permission (Epic 3+)
 
-Setiap epic baru **wajib menambahkan permission modulnya** ke tabel `permissions` + pemberiannya ke `role_permissions` lewat file migrasi masing-masing (contoh: `004` menambahkan 7 permission Epic 2; `017` menambahkan 23 permission Epic 3/4; `024` menambahkan 13 permission Epic 5/6; `029` menambahkan 8 permission Epic 7/8; `032` menambahkan 5 permission Epic 9; `035` menambahkan 1 permission Epic 10). Sejak Revisi 6, `045` menetapkan ulang seluruh RBAC kanonik. Total pada DB bersih: **76 permission dan 184 `role_permissions`**. FK ke `users.id` pada tabel epic berikutnya juga wajib `ON DELETE RESTRICT` (dibutuhkan F2.6 - akun hanya boleh dihapus tanpa riwayat).
+Setiap epic baru **wajib menambahkan permission modulnya** ke tabel `permissions` + pemberiannya ke `role_permissions` lewat file migrasi masing-masing (contoh: `004` menambahkan 7 permission Epic 2; `017` menambahkan 23 permission Epic 3/4; `024` menambahkan 13 permission Epic 5/6; `029` menambahkan 8 permission Epic 7/8; `032` menambahkan 5 permission Epic 9; `035` menambahkan 1 permission Epic 10). Sejak Revisi 6, `045` menetapkan ulang seluruh RBAC kanonik. Total pada DB bersih: **77 permission dan 185 `role_permissions`** (76 kanonik via `045` + `permission_letter.view_all` via `050`). FK ke `users.id` pada tabel epic berikutnya juga wajib `ON DELETE RESTRICT` (dibutuhkan F2.6 - akun hanya boleh dihapus tanpa riwayat).
 
-### Migrasi Revisi 6 (036-049)
+### Migrasi Revisi 6 (036-050)
 
 | File | Isi |
 |---|---|
@@ -76,7 +76,7 @@ Setiap epic baru **wajib menambahkan permission modulnya** ke tabel `permissions
 | `046_cleanup_revision6_functions.sql` | Pembersihan fungsi pasca rename/hapus kolom |
 | `047_students_class_unassigned_insert.sql` | `class_unassigned_at` terisi saat INSERT siswa tanpa kelas |
 | `048_dummy_accounts.sql` | 7 akun dummy (satu per role) + kelas/mapel demo untuk API testing |
-| `049_dummy_accounts_contact_update.sql` | Kompatibilitas kontak akun dummy untuk DB yang sempat memakai `@demo.local` |
+| `050_permission_letter_view_all.sql` | Permission `permission_letter.view_all` + grant `waka_kurikulum` (total 77/185) |
 
 ### Akun dummy (API testing)
 
@@ -93,8 +93,6 @@ Migrasi `048` menanam akun demo dengan password sama: **`12345`**. Domain `@exam
 | `siswa@example.com` | `siswa` | `siswa` | NISN `0000000002`, kelas `X Demo` |
 
 Tahun ajaran demo `2026/2027` hanya diaktifkan bila belum ada tahun ajaran aktif. Data ini untuk pengujian, jangan dijalankan di DB produksi.
-
-Migrasi `049` hanya untuk DB yang sempat menjalankan draft awal `048` (`@demo.local`); pada instalasi baru file ini no-op.
 
 ## Berbagi database (dump & restore)
 
