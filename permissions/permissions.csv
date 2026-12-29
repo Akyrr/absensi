@@ -1,0 +1,78 @@
+code,module,description,roles
+account.view,account,Melihat daftar dan detail akun,admin
+account.create,account,Menambah akun staf,admin
+account.update,account,Mengubah data akun,admin
+account.set_status,account,Mengaktifkan atau menonaktifkan akun,admin
+account.delete,account,Menghapus akun staf tanpa riwayat,admin
+role.assign,role,Memberi atau mencabut role akun,admin
+student.view,student,Melihat daftar dan detail siswa,admin; waka_kurikulum; waka_kesiswaan; wali_kelas
+student.update,student,"Mengubah nama, NISN, dan kelas siswa",admin; waka_kurikulum
+teacher.view,teacher,Melihat daftar dan detail guru,admin; waka_kurikulum
+teacher.create,teacher,Menambah data guru,admin; waka_kurikulum
+teacher.update,teacher,Mengubah data guru,admin; waka_kurikulum
+class.view,class,Melihat daftar dan detail kelas,admin; waka_kurikulum; waka_kesiswaan; guru_mapel; wali_kelas; siswa_inti; siswa
+class.create,class,Menambah kelas,admin; waka_kurikulum
+class.update,class,Mengubah atau menonaktifkan kelas,admin; waka_kurikulum
+class.delete,class,Menghapus kelas,admin; waka_kurikulum
+subject.view,subject,Melihat daftar mata pelajaran,admin; waka_kurikulum; guru_mapel
+subject.create,subject,Menambah mata pelajaran,admin; waka_kurikulum
+subject.update,subject,Mengubah atau menonaktifkan mata pelajaran,admin; waka_kurikulum
+subject.delete,subject,Menghapus mata pelajaran,admin; waka_kurikulum
+academic_year.view,academic_year,Melihat daftar tahun ajaran,admin; waka_kurikulum
+academic_year.create,academic_year,Menambah tahun ajaran,admin
+academic_year.update,academic_year,Mengubah metadata tahun ajaran,admin
+academic_year.delete,academic_year,Menghapus tahun ajaran,admin
+schedule_template.view,schedule_template,Melihat pola jadwal mingguan,admin; waka_kurikulum
+schedule_template.import,schedule_template,Import pola jadwal mingguan dari Excel,admin
+schedule_template.manage,schedule_template,"Menambah, mengubah, menonaktifkan pola",admin; waka_kurikulum
+schedule.view,schedule,Melihat jadwal harian sesuai cakupan,admin; waka_kurikulum; waka_kesiswaan; guru_mapel; wali_kelas; siswa_inti; siswa
+schedule.update,schedule,Mengubah jadwal harian insidental,admin; waka_kurikulum
+schedule.delete,schedule,Menghapus jadwal harian,admin
+school_holiday.view,school_holiday,Melihat hari libur dan banner,admin; waka_kurikulum; waka_kesiswaan; guru_mapel; wali_kelas; siswa_inti; siswa
+school_holiday.manage,school_holiday,Mengelola hari libur sekolah,admin; waka_kurikulum
+school_activity.view,school_activity,Melihat kegiatan sekolah,admin; waka_kurikulum; waka_kesiswaan; guru_mapel; wali_kelas; siswa_inti; siswa
+school_activity.manage,school_activity,Mengelola kegiatan sekolah,admin; waka_kurikulum
+attendance.input,attendance,Mengisi ceklis absensi siswa,guru_mapel
+attendance.input_fallback,attendance,Mengisi absensi fallback wali kelas,wali_kelas
+attendance.edit,attendance,Mengubah absensi yang sudah tercatat,admin; waka_kurikulum; wali_kelas; guru_mapel
+attendance.view,attendance,Melihat dan memfilter absensi,admin; waka_kurikulum; waka_kesiswaan; guru_mapel; wali_kelas; siswa_inti; siswa
+attendance.recap,attendance,Melihat rekap agregat absensi,admin; waka_kurikulum; waka_kesiswaan; guru_mapel; wali_kelas
+attendance.export,attendance,Mengekspor rekap absensi,admin; waka_kurikulum; waka_kesiswaan; guru_mapel; wali_kelas
+leave_request.submit,leave_request,Mengajukan izin atau sakit,siswa; siswa_inti
+leave_request.view,leave_request,Melihat pengajuan izin atau sakit,siswa; siswa_inti; wali_kelas
+leave_request.review,leave_request,Menyetujui atau menolak pengajuan,wali_kelas
+leave_request.view_class_summary,leave_request,Melihat ringkasan izin sekelas,siswa; siswa_inti; wali_kelas
+permission_letter.upload,permission_letter,Mengunggah surat pulang atau dispensasi,siswa_inti
+permission_letter.view,permission_letter,Melihat surat pulang atau dispensasi,admin; waka_kurikulum; waka_kesiswaan; wali_kelas; guru_mapel; siswa_inti
+teacher_attendance.generate_qr,teacher_attendance,Generate QR dan kode cadangan,siswa_inti; wali_kelas
+teacher_attendance.confirm,teacher_attendance,Konfirmasi kehadiran guru,guru_mapel
+teacher_attendance.view,teacher_attendance,Melihat data kehadiran guru,admin; waka_kurikulum; guru_mapel
+teacher_attendance.annotate,teacher_attendance,Menambah keterangan kehadiran guru,admin; waka_kurikulum
+teacher_attendance.correct,teacher_attendance,Mencatat atau mengoreksi kehadiran guru,admin; waka_kurikulum
+teacher_attendance.export,teacher_attendance,Mengekspor data kehadiran guru,admin; waka_kurikulum; guru_mapel
+journal.fill,journal,Mengisi jurnal mengajar,guru_mapel
+journal.view_own,journal,Melihat jurnal milik sendiri,guru_mapel
+journal.view_all,journal,Melihat dan merekap jurnal semua guru,admin; waka_kurikulum
+journal.correct,journal,Mengoreksi atau mengisi jurnal manual,admin
+activity_attendance.view_participants,activity_attendance,Melihat kegiatan dan peserta,wali_kelas; admin; waka_kurikulum; waka_kesiswaan
+activity_attendance.input,activity_attendance,Mengisi absensi kegiatan kelasnya,wali_kelas
+activity_attendance.view_class,activity_attendance,Melihat riwayat absensi kegiatan kelasnya,wali_kelas
+activity_attendance.export_class,activity_attendance,Mengekspor absensi kegiatan kelasnya,wali_kelas
+activity_attendance.view_all,activity_attendance,Melihat absensi kegiatan lintas sekolah,admin; waka_kurikulum; waka_kesiswaan
+activity_attendance.correct,activity_attendance,Mengoreksi absensi kegiatan,admin; waka_kurikulum
+homeroom.assign,homeroom,Menentukan atau mencabut wali kelas,admin
+homeroom.view,homeroom,Melihat daftar wali kelas,admin; waka_kurikulum; waka_kesiswaan
+class_member.invite,class_member,Mengundang siswa ke kelas,wali_kelas
+siswa_inti.assign,siswa_inti,Menetapkan posisi Siswa Inti,wali_kelas
+class_member.view,class_member,Melihat anggota kelas dan Siswa Inti,wali_kelas; siswa_inti; siswa
+academic_year.migrate,academic_year,Menjalankan migrasi tahun ajaran,waka_kurikulum
+academic_year.view_migration_history,academic_year,Melihat riwayat migrasi tahun ajaran,admin; waka_kurikulum
+report.view_all,report,Melihat rekap terpadu 4 domain,admin; waka_kurikulum
+report.view_kesiswaan,report,Melihat rekap terpadu 2 domain kesiswaan,waka_kesiswaan
+report.export,report,Mengekspor laporan dan riwayat export,admin; waka_kurikulum; waka_kesiswaan; guru_mapel; wali_kelas
+report.view_self,report,Melihat rekap gabungan miliknya,guru_mapel
+report.view_class,report,Melihat rekap gabungan kelasnya,wali_kelas
+notification.view,notification,Melihat notifikasi miliknya,admin; waka_kurikulum; waka_kesiswaan; guru_mapel; wali_kelas; siswa_inti; siswa
+notification.mark_read,notification,Menandai notifikasi sebagai dibaca,admin; waka_kurikulum; waka_kesiswaan; guru_mapel; wali_kelas; siswa_inti; siswa
+activity_log.view,activity_log,Melihat dan memfilter riwayat aktivitas,admin
+permission_letter.view_all,permission_letter,Melihat seluruh surat pulang atau dispensasi lintas kelas,waka_kurikulum
